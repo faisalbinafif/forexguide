@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A three-timeframe liquidity sweep and supply-demand playbook for EURUSD and XAUUSD, NY session, M1 execution.">
+<meta name="color-scheme" content="dark">
+<title>The Liquidity Sweep Playbook — EURUSD &amp; XAUUSD</title>
+<style>
+:root{
+  --bg:#0b0f16; --panel:#121924; --panel2:#0f1620; --line:#233042;
+  --txt:#d7e0ea; --muted:#8898ab; --amber:#f0a92e; --green:#3fb950;
+  --red:#f85149; --blue:#58a6ff;
+  --focus-ring:0 0 0 3px rgba(240,169,46,.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-wrap:break-word;
+}
+a:focus-visible,button:focus-visible,input:focus-visible{
+  outline:none;box-shadow:var(--focus-ring);border-radius:4px;
+}
+#wrap{display:flex;max-width:1500px;margin:0 auto;min-height:100vh}
+
+/* ---------- NAV ---------- */
+nav{
+  width:290px;flex:0 0 290px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  border-right:1px solid var(--line);padding:26px 18px 60px;background:var(--panel2);
+}
+nav h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:700}
+nav a{
+  display:block;color:var(--muted);text-decoration:none;font-size:13.5px;
+  padding:6px 10px;border-left:2px solid transparent;border-radius:0 4px 4px 0;margin-bottom:1px;
+  transition:color .15s,background .15s,border-color .15s;
+}
+nav a:hover,nav a:focus-visible{color:var(--txt);background:#1a2331}
+nav a.on{color:var(--amber);border-left-color:var(--amber);background:#1d2330;font-weight:600}
+nav .grp{margin-top:18px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#4d5c6e;padding-left:10px;margin-bottom:6px}
+
+/* ---------- LAYOUT ---------- */
+main{flex:1 1 0;min-width:0;padding:44px 52px 140px}
+header.hero{border-bottom:1px solid var(--line);padding-bottom:34px;margin-bottom:40px}
+.kicker{color:var(--amber);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;margin-bottom:12px}
+h1{font-size:40px;line-height:1.12;margin:0 0 16px;letter-spacing:-.02em;font-weight:800}
+.sub{color:var(--muted);font-size:16px;max-width:70ch;margin:0}
+.pillrow{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:11.5px;padding:4px 11px;border:1px solid var(--line);border-radius:100px;color:var(--muted);background:#111823}
+.pill.a{border-color:#4a3a12;color:var(--amber);background:#1a1509}
+
+/* ---------- TYPE ---------- */
+h2.sec{
+  font-size:26px;margin:60px 0 6px;letter-spacing:-.01em;font-weight:750;
+  padding-top:16px;border-top:1px solid var(--line);
+}
+h2.sec .num{color:var(--amber);font-family:ui-monospace,monospace;font-size:15px;margin-right:12px;vertical-align:3px}
+h3{font-size:17.5px;margin:32px 0 8px;color:#eaf1f8;font-weight:700}
+h4{font-size:14px;margin:22px 0 6px;color:var(--amber);letter-spacing:.04em;text-transform:uppercase}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:7px}
+strong{color:#fff;font-weight:650}
+em{color:#c3cfdc}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;
+  background:#1b2431;padding:2px 6px;border-radius:4px;color:#ffd479;
+}
+a.inl{color:var(--blue)}
+hr{border:none;border-top:1px solid var(--line);margin:40px 0}
+
+/* ---------- BLOCKS ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:18px 0}
+.card.amber{border-left:3px solid var(--amber)}
+.card.red{border-left:3px solid var(--red)}
+.card.green{border-left:3px solid var(--green)}
+.card.blue{border-left:3px solid var(--blue)}
+.card h4{margin-top:0}
+.warn{background:#1e1315;border:1px solid #4a2226;border-left:3px solid var(--red);border-radius:8px;padding:16px 20px;margin:18px 0}
+.warn h4{color:var(--red);margin-top:0}
+.good{background:#101c14;border:1px solid #1f4030;border-left:3px solid var(--green);border-radius:8px;padding:16px 20px;margin:18px 0}
+.good h4{color:var(--green);margin-top:0}
+
+/* ---------- TABLES ---------- */
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th{
+  text-align:left;padding:9px 12px;background:#182130;border-bottom:1px solid var(--line);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;
+}
+td{padding:9px 12px;border-bottom:1px solid #1a2331;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.num,th.num{font-family:ui-monospace,monospace;text-align:right;white-space:nowrap}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- CHECKLIST ---------- */
+.ck{list-style:none;padding:0;margin:14px 0}
+.ck li{display:flex;gap:11px;padding:9px 0;border-bottom:1px dashed #1e2836;align-items:flex-start}
+.ck li:last-child{border-bottom:none}
+.ck input{margin-top:5px;width:16px;height:16px;accent-color:var(--amber);flex:0 0 16px;cursor:pointer}
+.ck label{cursor:pointer;font-size:14.5px}
+.ck input:checked+label{color:#6e7d8f;text-decoration:line-through}
+
+/* ---------- STEPS ---------- */
+.step{display:flex;gap:16px;margin:22px 0;padding-bottom:22px;border-bottom:1px solid #1a2331}
+.step:last-child{border-bottom:none}
+.step .n{
+  flex:0 0 34px;height:34px;border-radius:8px;background:#1c2635;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,monospace;font-weight:700;color:var(--amber);font-size:14px;
+}
+.step .body{flex:1;min-width:0}
+.step .body h3{margin-top:2px}
+
+/* ---------- CALCULATOR ---------- */
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin:18px 0}
+.calc .row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.calc label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:5px}
+.calc input{
+  background:#0c1219;border:1px solid var(--line);color:var(--txt);border-radius:6px;
+  padding:9px 11px;font-family:ui-monospace,monospace;font-size:14px;width:150px;max-width:100%;
+}
+.calc input:focus{outline:none;border-color:var(--amber)}
+.out{font-family:ui-monospace,monospace;font-size:26px;font-weight:700;color:var(--green)}
+.out small{font-size:12px;color:var(--muted);font-weight:400;display:block}
+
+/* ---------- MISC ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:4px;text-transform:uppercase}
+.tag.a{background:#1d3a24;color:#7ee08f}
+.tag.b{background:#3a3218;color:#e8c463}
+.tag.c{background:#3a1d1d;color:#f09090}
+.footnote{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:60px;padding-top:20px}
+#menu-btn{display:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+@media (max-width:900px){
+  nav{
+    position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);
+    transition:transform .25s;box-shadow:0 0 40px #000;
+  }
+  nav.open{transform:none}
+  main{padding:70px 20px 100px}
+  h1{font-size:28px}
+  h2.sec{font-size:21px}
+  #menu-btn{
+    display:block;position:fixed;top:14px;left:14px;z-index:60;background:var(--amber);
+    color:#000;border:none;border-radius:8px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;
+  }
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  nav,#menu-btn{display:none!important}
+  body{background:#fff;color:#111}
+  main{padding:0}
+  .card,.warn,.good,.calc{border:1px solid #bbb;background:#fff}
+  th{background:#eee;color:#333}
+  .tbl-wrap{overflow:visible}
+  h2.sec{page-break-after:avoid}
+  h3{page-break-after:avoid}
+  .ck li,.step{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<button id="menu-btn" type="button" aria-label="Toggle contents menu" aria-expanded="false" aria-controls="nav">MENU</button>
+
+<div id="wrap">
+
+  <nav id="nav" aria-label="Contents">
+    <h2>Contents</h2>
+    <div class="grp">Foundation</div>
+    <a href="#honest">00 · The honest truth</a>
+    <a href="#why">01 · Why your last 40 books failed</a>
+    <a href="#edge">02 · The actual edge</a>
+    <a href="#arch">03 · Timeframe architecture</a>
+    <div class="grp">The Map</div>
+    <a href="#session">04 · Session map &amp; IST clock</a>
+    <a href="#pairs">05 · EURUSD vs XAUUSD</a>
+    <a href="#zones">06 · Marking HTF zones</a>
+    <a href="#liquidity">07 · The liquidity map</a>
+    <div class="grp">The Execution</div>
+    <a href="#setup">08 · The A+ setup checklist</a>
+    <a href="#entry">09 · Entry model (M1)</a>
+    <a href="#stop">10 · Stop loss rules</a>
+    <a href="#targets">11 · Targets &amp; management</a>
+    <a href="#size">12 · Position sizing</a>
+    <div class="grp">Operation</div>
+    <a href="#routine">13 · The daily routine</a>
+    <a href="#examples">14 · Three worked examples</a>
+    <a href="#notrade">15 · No-trade filter list</a>
+    <a href="#mistakes">16 · Mistakes &amp; fixes</a>
+    <div class="grp">Proof</div>
+    <a href="#backtest">17 · Backtesting protocol</a>
+    <a href="#math">18 · Expectancy math</a>
+    <a href="#journal">19 · Journal template</a>
+    <a href="#rules">20 · Rules of engagement</a>
+    <a href="#plan30">21 · 30-day practice plan</a>
+    <a href="#gloss">22 · Glossary</a>
+  </nav>
+
+  <main>
+
+    <header class="hero">
+      <div class="kicker">System Document · v1.0 · Private</div>
+      <h1>The Liquidity Sweep Playbook</h1>
+      <p class="sub">A three-timeframe supply &amp; demand model for EURUSD and XAUUSD. NY session only. M1 execution. Fixed risk, fixed R, written rules, measurable expectancy.</p>
+      <div class="pillrow">
+        <span class="pill a">HTF Zone</span>
+        <span class="pill a">Liquidity Sweep</span>
+        <span class="pill a">M1 Displacement</span>
+        <span class="pill">NY Kill Zone · 5:30–9:00 PM IST</span>
+        <span class="pill">Min 1:2.5 RR</span>
+        <span class="pill">0.75% risk</span>
+        <span class="pill">Max 3 trades/session</span>
+      </div>
+    </header>
+
+    <h2 class="sec" id="honest"><span class="num">00</span>The honest truth first</h2>
+    <p>Read this part twice, because everything after it depends on you accepting it.</p>
+    <p><strong>There is no method that wins every time.</strong> Not SMC, not ICT, not supply &amp; demand, not Wyckoff, not anything. A method that wins 100% of the time does not exist because price is driven by order flow between humans and algorithms who all have different information, different time horizons and different reasons to be in the market. Some of them are wrong and you get to take their money. Some of them are right and they take yours. That's it. That's the whole game.</p>
+    <p>What separates a professional from you right now is not a better pattern. It's that the professional knows their <strong>win rate</strong>, knows their <strong>average R</strong>, and has run the arithmetic that proves the two together produce profit over 200 trades. They accept the losing streak because they already know it's coming and they've sized for it. You've been accepting losses you didn't plan for, which feels like the method broke.</p>
+    <div class="card amber">
+      <h4>Reframe the goal</h4>
+      <p style="margin-bottom:0">Stop trying to find a system that doesn't lose. Start trying to find a system with a <em>positive expectancy</em> you can survive the drawdown of. A 45% win rate at 1:3 average R is a monster. A 70% win rate at 1:0.4 is a slow bleed. This document builds the former and proves it with numbers in <a class="inl" href="#math">Section 18</a>.</p>
+    </div>
+
+    <h2 class="sec" id="why"><span class="num">01</span>Why your last 40 books failed</h2>
+    <p>You already have the vocabulary. Order blocks, fair value gaps, breaker blocks, liquidity pools, mitigation. The problem is the books hand you a <em>label</em> and then leave you alone with a live chart. Here's the specific mechanical reason each thing you learned underperformed:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>What you were taught</th><th>Why it bleeds in reality</th></tr></thead>
+        <tbody>
+          <tr><td>"Trade the order block"</td><td>Every 5-minute candle is an order block to someone. No HTF filter means you're trading M5 noise and getting stopped by the spread.</td></tr>
+          <tr><td>"Wait for a fair value gap"</td><td>FVGs form constantly in the Asian session when there's no volume behind them. Unfiltered, roughly 60% fill and go nowhere.</td></tr>
+          <tr><td>"Supply and demand zones"</td><td>Textbook zones are drawn on hindsight charts where the impulse is already visible. Live, you can't tell an origin from a pause, so you mark 40 zones and trade the wrong 39.</td></tr>
+          <tr><td>"Liquidity grabs"</td><td>True concept, no timing. A sweep at 03:00 IST has no follow-through because nobody's there. A sweep at 18:40 IST has an entire exchange behind it.</td></tr>
+          <tr><td>Indicators (RSI, MACD, MAs)</td><td>All lagging, all derived from the same price you can already read. Stacking them gives you correlated confirmation, not new information.</td></tr>
+          <tr><td>Fixed 1:2 targets</td><td>Ignores where the actual liquidity sits. You get taken out at a 1:2 that lands exactly on the prior high, then watch price run another 40 pips.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The through-line: <strong>you learned entries and skipped context, timing and arithmetic.</strong> This document inverts that. Roughly 70% of it is context and filters. The entry is 4 lines.</p>
+
+    <h2 class="sec" id="edge"><span class="num">02</span>The actual edge</h2>
+    <p>Price moves toward liquidity. That's not mysticism, it's market microstructure: resting stop orders and unfilled limit orders sit in clusters, and large participants need that cluster to fill size without moving price against themselves. They push price <em>into</em> the cluster, absorb it, then reverse. The wick you see on the chart is the footprint.</p>
+    <p>Your entire job is to be on the right side of that reversal, once, with a stop small enough that being wrong costs almost nothing.</p>
+    <div class="good">
+      <h4>The one-sentence edge</h4>
+      <p style="margin-bottom:0">Trade the reversal that happens when an obvious liquidity pool is swept <em>inside</em> a fresh higher-timeframe zone, during a session where real size is present, confirmed by lower-timeframe displacement.</p>
+    </div>
+    <p>Break that into its four conditions and note that <strong>all four are mandatory</strong>:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th class="num">#</th><th>Condition</th><th>What it gives you</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Fresh HTF zone (H4 / D1)</td><td>Where the unfilled orders are. Defines <em>where</em>.</td></tr>
+          <tr><td class="num">2</td><td>Liquidity sweep at the zone edge</td><td>The trigger — stops taken, size absorbed. Defines <em>why now</em>.</td></tr>
+          <tr><td class="num">3</td><td>NY kill zone</td><td>Volume and follow-through. Defines <em>when</em>.</td></tr>
+          <tr><td class="num">4</td><td>M1 displacement + MSS</td><td>Proof the reversal started. Defines <em>confirmation</em>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Remove condition 3 and you're trading dead air. Remove condition 1 and you're trading random pullbacks. Remove condition 2 and you're front-running without a trigger. Remove condition 4 and you're guessing. This is why your previous attempts failed intermittently — you were running two of the four and calling it a strategy.</p>
+
+    <h2 class="sec" id="arch"><span class="num">03</span>Timeframe architecture</h2>
+    <p>Three timeframes, three fixed jobs. Nothing crosses over.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>TF</th><th>Role</th><th>Rules</th></tr></thead>
+        <tbody>
+          <tr><td><strong>H4 / D1</strong><br><span class="tag b">BIAS</span></td><td>Draw zones. Set directional bias. Choose which side of price you'll trade from.</td><td>Zones must be fresh, unmitigated, and the origin of a strong impulse. Max 3 per pair per side.</td></tr>
+          <tr><td><strong>M15</strong><br><span class="tag b">TRIGGER MAP</span></td><td>Liquidity map. Confirm the sweep is real and structural, not a single-tick spike.</td><td>Mark Asian range, prior day high/low, equal highs/lows. Sweep must break one of these by at least 1.0× M1 ATR(14).</td></tr>
+          <tr><td><strong>M1</strong><br><span class="tag a">ENTRY</span></td><td>Displacement, MSS, FVG or OB, entry order, stop placement.</td><td>Only here do you place anything. Entry must be a limit order at the FVG/OB, never a market chase.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn">
+      <h4>Why M1 and not M5</h4>
+      <p style="margin-bottom:0">M1 gives you the small stop that produces 1:3+ RR. It also gives you 4× the noise, which is exactly why the HTF filter is non-negotiable. M1 without an H4 zone is a slot machine. M1 with one is a scalpel. Gold's M1 is noisier still — see <a class="inl" href="#pairs">Section 5</a> for the adjusted rules.</p>
+    </div>
+
+    <h2 class="sec" id="session"><span class="num">04</span>Session map &amp; IST clock</h2>
+    <p>You trade <strong>NY open through NY lunch</strong>: 08:00–11:30 ET. That is your entire trading day. Two hours of prime, one dead zone, one secondary window.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Window</th><th class="num">ET</th><th class="num">IST — summer (EDT, Mar–Nov)</th><th class="num">IST — winter (EST, Nov–Mar)</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Pre-NY, London/NY overlap begins</td><td class="num">07:00</td><td class="num">16:30</td><td class="num">17:30</td><td>Warm-up, mark levels only</td></tr>
+          <tr><td><strong>Window A — PRIME</strong></td><td class="num">08:00–09:30</td><td class="num">17:30–19:00</td><td class="num">18:30–20:00</td><td><span class="tag a">TRADE</span></td></tr>
+          <tr><td>Equity open chop</td><td class="num">09:30–09:50</td><td class="num">19:00–19:20</td><td class="num">20:00–20:20</td><td><span class="tag b">WAIT</span> for MSS after 09:50</td></tr>
+          <tr><td><strong>Window B — SECONDARY</strong></td><td class="num">10:00–11:00</td><td class="num">19:30–20:30</td><td class="num">20:30–21:30</td><td><span class="tag b">TRADE (A-grade only)</span></td></tr>
+          <tr><td>NY lunch — dead</td><td class="num">11:30–13:30</td><td class="num">21:00–23:00</td><td class="num">22:00–00:00</td><td><span class="tag c">CLOSE UP</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Hard close: 11:30 ET / 21:00 IST summer, 22:00 IST winter.</strong> Whatever's open at the bell gets managed by a fixed TP or closed at break-even. No new entries after.</p>
+    <div class="card blue">
+      <h4>DST discipline</h4>
+      <p style="margin-bottom:0">US DST runs roughly mid-March to early November. Your session shifts one hour when it flips. Put a recurring calendar reminder on both dates, and for the first week after each flip, set an alarm off a world clock rather than muscle memory. Getting the hour wrong means trading the dead window.</p>
+    </div>
+    <p>Two windows gives you the "multiple trades per session" you want without sitting for six hours. Window A realistically produces 1–3 valid sweeps on a decent day. Window B is a bonus. On a quiet day you get zero and you're done by 19:00 IST.</p>
+
+    <h2 class="sec" id="pairs"><span class="num">05</span>EURUSD vs XAUUSD — treat them differently</h2>
+    <p>Same model, different tolerances. Read the differences before you trade gold.</p>
+    <div class="grid2">
+      <div class="card">
+        <h4>EURUSD — the training pair</h4>
+        <ul style="margin-bottom:0">
+          <li>Spread 0.1–1.2 pips on a raw account</li>
+          <li>Tight, orderly M1 structure</li>
+          <li>Min stop 12 pips, typical 15–22</li>
+          <li>Zone tolerance: 4 pips of slack</li>
+          <li><strong>Trade this exclusively for your first 100 backtests.</strong></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>XAUUSD — the advanced pair</h4>
+        <ul style="margin-bottom:0">
+          <li>Spread 15–45 cents, spikes hard at news</li>
+          <li>M1 is chaotic; wicks are long and frequent</li>
+          <li>Min stop $2.50, typical $4–$7, ATR-anchored</li>
+          <li>Zone tolerance: $1.50 of slack</li>
+          <li>Only after 100 clean EU backtests and 50 forward</li>
+        </ul>
+      </div>
+    </div>
+    <div class="warn">
+      <h4>Correlation trap</h4>
+      <p style="margin-bottom:0">Gold and EURUSD are both short-dollar expressions. When the dollar moves, both signal at once. If you take both full size you're running roughly one trade at 1.5× risk. Rule: if both setups are live simultaneously, take the one with the cleaner zone and the tighter spread. Take the second only if the first is already at break-even. Combined open risk never exceeds <strong>1.5%</strong>.</p>
+    </div>
+
+    <h2 class="sec" id="zones"><span class="num">06</span>Marking HTF zones — the only way</h2>
+    <p>A zone is valid or it isn't. There is no opinion. Four tests, all pass or the zone is discarded.</p>
+    <div class="step">
+      <div class="n">1</div>
+      <div class="body">
+        <h3>Origin of an impulse</h3>
+        <p>The zone must be the last consolidation before a move of at least <strong>3× the H4 ATR(14)</strong> in a single direction, completed within 4 candles. A drift is not an impulse.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">2</div>
+      <div class="body">
+        <h3>Fresh and unmitigated</h3>
+        <p>Price has not returned into it since it formed. One touch = dead zone, redraw or discard. This is the single biggest thing books get wrong: they teach you to trade a zone that has already been used.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">3</div>
+      <div class="body">
+        <h3>Leaves an imbalance</h3>
+        <p>There must be an unfilled FVG between the zone and the impulse peak. No imbalance means the move was slow and the orders are already filled.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">4</div>
+      <div class="body">
+        <h3>Clean base</h3>
+        <p>Zone body is 1–3 H4 candles. Wider than 3 and you're marking a range, not a zone. Tighten to the candle that actually originated the move.</p>
+      </div>
+    </div>
+    <p><strong>Draw it as a rectangle on the candle bodies, not the wicks.</strong> The wick beyond the body is where the sweep is <em>supposed</em> to go — that's your stop territory, not your entry territory.</p>
+    <div class="card green">
+      <h4>Bias lock</h4>
+      <p style="margin-bottom:0">Before the session, decide one direction per pair from the D1 structure: higher highs and higher lows = long only from demand. Lower highs and lower lows = short only from supply. Ranging D1 = both directions allowed but only from the outer 25% of the range. Write the bias down before the open. You do not flip mid-session because a candle looked scary.</p>
+    </div>
+
+    <h2 class="sec" id="liquidity"><span class="num">07</span>The liquidity map</h2>
+    <p>Before the session you mark where the stops are. This takes four minutes and is the highest-value thing you do all day.</p>
+    <h4>Mark these, M15 chart</h4>
+    <ul>
+      <li>Asian session high and low (00:00–07:00 ET)</li>
+      <li>Prior day high and low</li>
+      <li>Prior week high and low</li>
+      <li>Equal highs / equal lows — two or more touches within 1.5× M1 ATR</li>
+      <li>Obvious round numbers (1.0850, 1.0900, 2400.00, 2350.00)</li>
+    </ul>
+    <h4>Validate the sweep</h4>
+    <p>A sweep counts only if <strong>all three</strong> are true:</p>
+    <ol>
+      <li>Price trades <em>beyond</em> the level, not just to it</li>
+      <li>The overshoot is at least 1.0× M1 ATR(14)</li>
+      <li>The M1 candle closes back inside the level within 3 candles</li>
+    </ol>
+    <p>If price breaks a level and <em>closes</em> beyond it and keeps going, that's a breakout, not a sweep. You don't trade it — you wait for the retest or the next level.</p>
+    <div class="card amber">
+      <h4>The intersection rule</h4>
+      <p style="margin-bottom:0">The sweep must happen <strong>inside or within 4 pips ($1.50 gold) of the HTF zone edge.</strong> A beautiful sweep in the middle of nowhere is a C-grade setup and you skip it. The zone is the reason the sweep matters.</p>
+    </div>
+
+    <h2 class="sec" id="setup"><span class="num">08</span>The A+ setup checklist</h2>
+    <p>Work top to bottom. First failure and you stop and wait. Do not skip forward because the chart looks exciting.</p>
+    <div class="card">
+      <h4>Pre-session (done before 17:30 IST)</h4>
+      <ul class="ck">
+        <li><input type="checkbox" id="c1"><label for="c1">D1 bias written down for both pairs</label></li>
+        <li><input type="checkbox" id="c2"><label for="c2">Max 3 fresh H4/D1 zones marked per pair, all 4 tests passed</label></li>
+        <li><input type="checkbox" id="c3"><label for="c3">Liquidity map complete — Asian range, PDH/PDL, PWH/PWL, equal highs/lows</label></li>
+        <li><input type="checkbox" id="c4"><label for="c4">Economic calendar checked; news times noted</label></li>
+        <li><input type="checkbox" id="c5"><label for="c5">Spread verified on both pairs against the filter</label></li>
+        <li><input type="checkbox" id="c6"><label for="c6">Volatility gate checked (M15 ATR ≥ 0.8 × its 50-period mean)</label></li>
+        <li><input type="checkbox" id="c7"><label for="c7">Daily loss counter reset; position size calculated</label></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>In-session — the five gates</h4>
+      <ul class="ck">
+        <li><input type="checkbox" id="c8"><label for="c8"><strong>GATE 1 — Time.</strong> Inside Window A or B only.</label></li>
+        <li><input type="checkbox" id="c9"><label for="c9"><strong>GATE 2 — Zone.</strong> Price is at a fresh HTF zone edge matching the locked bias.</label></li>
+        <li><input type="checkbox" id="c10"><label for="c10"><strong>GATE 3 — Sweep.</strong> A mapped liquidity level inside the zone has been swept and reclaimed.</label></li>
+        <li><input type="checkbox" id="c11"><label for="c11"><strong>GATE 4 — Displacement.</strong> M1 prints an impulsive move away with an FVG or OB left behind, and breaks a minor swing (MSS).</label></li>
+        <li><input type="checkbox" id="c12"><label for="c12"><strong>GATE 5 — Room.</strong> Clear path to opposing liquidity worth ≥ 2.5R, measured from entry.</label></li>
+      </ul>
+      <p style="margin-bottom:0;color:var(--muted);font-size:13.5px">All five checked → place the limit order. Any unchecked → no trade, and that is a correct outcome, not a missed one.</p>
+    </div>
+    <h4>Grading</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Grade</th><th>Conditions</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag a">A</span></td><td>All 5 gates + sweep inside zone + HTF zone is also the D1 extreme + first trade of session</td><td>Full size (0.75%)</td></tr>
+          <tr><td><span class="tag b">B</span></td><td>All 5 gates, but zone is mid-range or it's the 2nd/3rd trade</td><td>Half size (0.375%)</td></tr>
+          <tr><td><span class="tag c">C</span></td><td>4 of 5 gates, or sweep is outside the zone</td><td>Skip — log it as an observation only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec" id="entry"><span class="num">09</span>Entry model</h2>
+    <p>Gate 4 fires, and now you have about 40 seconds to work. Sequence:</p>
+    <ol>
+      <li>Identify the <strong>FVG</strong> created by the displacement, or the <strong>order block</strong> (last down-candle before the up-impulse for longs).</li>
+      <li>Place a <strong>limit order</strong> at the 50% of that FVG/OB, or at its near edge if the zone is small.</li>
+      <li>If price doesn't return to the zone within <strong>8 M1 candles</strong>, cancel. Chasing is how you get a bad stop.</li>
+      <li>Stop goes beyond the sweep wick. No exceptions, no "just a bit tighter".</li>
+    </ol>
+    <h4>What displacement actually looks like</h4>
+    <p>For a long: two or three consecutive M1 candles with small lower wicks, bodies 2× the M1 ATR(14), closing in the top third of their range, and a clean break of the most recent minor swing high. Sluggish overlapping candles are not displacement — that's a drift and it fails.</p>
+    <div class="warn">
+      <h4>Invalidation — abort before the fill</h4>
+      <p style="margin-bottom:0">Cancel the pending order if, before it fills, price closes an M1 candle back through the sweep wick, or if more than 8 candles pass, or if the FVG is fully filled without your order triggering. Re-enter the loop only on a fresh sweep.</p>
+    </div>
+
+    <h2 class="sec" id="stop"><span class="num">10</span>Stop loss rules</h2>
+    <p>The stop is the only thing protecting your account. It goes in before the entry fills, at a structural place, and it moves in one direction only.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Rule</th><th>EURUSD</th><th>XAUUSD</th></tr></thead>
+        <tbody>
+          <tr><td>Placement</td><td colspan="2">Beyond the sweep wick + 2 pips / $0.60 buffer</td></tr>
+          <tr><td>Minimum distance</td><td class="num">12 pips</td><td class="num">$2.50</td></tr>
+          <tr><td>ATR floor</td><td colspan="2">≥ 1.0 × M1 ATR(14) beyond the wick, whichever is larger</td></tr>
+          <tr><td>Maximum distance</td><td class="num">28 pips</td><td class="num">$8.00</td></tr>
+          <tr><td>Too wide?</td><td colspan="2">Reduce size to keep risk fixed. Never tighten the stop to fit the size.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Move to break-even</strong> only when TP1 fills. Not before — an M1 wick will take you out at flat and then run to full target, and that specific frustration is what makes people stop using break-evens.</p>
+
+    <h2 class="sec" id="targets"><span class="num">11</span>Targets &amp; management</h2>
+    <p>Targets go on mapped liquidity, not round R multiples. R is the ruler, the liquidity pool is the destination.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Leg</th><th>Level</th><th>Size</th><th>Stop after fill</th></tr></thead>
+        <tbody>
+          <tr><td>TP1</td><td>1.5R, or nearest internal liquidity</td><td>40%</td><td>Break-even</td></tr>
+          <tr><td>TP2</td><td>3.0R, or the mid-range pool</td><td>40%</td><td>+1R</td></tr>
+          <tr><td>TP3</td><td>Opposing HTF zone / session extreme</td><td>20%</td><td>Trail under M1 structure</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h4>Acceptance test</h4>
+      <p style="margin-bottom:0">If the path to TP3 pays less than <strong>2.5R</strong> from your entry, the trade doesn't exist — there's no room. Skip it. This is what kills the low-RR scalps that have been eating your principal.</p>
+    </div>
+    <p><strong>Time stop:</strong> if TP1 hasn't filled within 25 M1 candles and price is flat around entry, close the position. Setup decayed.</p>
+    <p><strong>Trail rule (TP3 leg only):</strong> trail to the low of the previous M1 candle while making higher lows on a long. Close the remainder on the first M1 close back below that low.</p>
+
+    <h2 class="sec" id="size"><span class="num">12</span>Position sizing</h2>
+    <p>Fixed fractional, 0.75% of account per A-grade trade, 0.375% per B-grade. The formula, then the calculator.</p>
+    <p><code>Lots = (Account × Risk%) ÷ (StopDistanceInPrice × ValuePerPriceUnitPerLot)</code></p>
+    <p>EURUSD value per 1.00 price unit per lot = <strong>100,000</strong>. Gold value per $1.00 move per lot = <strong>100</strong>. Confirm both with your broker — contract sizes differ.</p>
+    <div class="calc">
+      <h4 style="margin-top:0">Calculator</h4>
+      <div class="row">
+        <div><label for="acc">Account (USD)</label><input id="acc" type="number" value="1000" step="50" inputmode="decimal"></div>
+        <div><label for="rsk">Risk %</label><input id="rsk" type="number" value="0.75" step="0.05" inputmode="decimal"></div>
+        <div><label for="stp">Stop distance (price units)</label><input id="stp" type="number" value="0.0016" step="0.0001" inputmode="decimal"></div>
+        <div><label for="val">Value per 1.00 per lot</label><input id="val" type="number" value="100000" step="100" inputmode="decimal"></div>
+      </div>
+      <div class="out" aria-live="polite"><span id="out">0.047</span> lots<small>Risk: $<span id="riskout">7.50</span></small></div>
+    </div>
+    <h4>Reference — 0.75% risk</h4>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Account</th><th class="num">EU 16 pips</th><th class="num">EU 24 pips</th><th class="num">Gold $4</th><th class="num">Gold $6</th></tr></thead>
+        <tbody>
+          <tr><td>$500</td><td class="num">0.02</td><td class="num">0.01</td><td class="num">0.01</td><td class="num">0.006</td></tr>
+          <tr><td>$1,000</td><td class="num">0.05</td><td class="num">0.03</td><td class="num">0.02</td><td class="num">0.012</td></tr>
+          <tr><td>$2,000</td><td class="num">0.09</td><td class="num">0.06</td><td class="num">0.04</td><td class="num">0.025</td></tr>
+          <tr><td>$5,000</td><td class="num">0.23</td><td class="num">0.16</td><td class="num">0.09</td><td class="num">0.06</td></tr>
+          <tr><td>$10,000</td><td class="num">0.47</td><td class="num">0.31</td><td class="num">0.19</td><td class="num">0.12</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card red">
+      <h4>Hard risk caps</h4>
+      <ul style="margin-bottom:0">
+        <li>Max 0.75% per trade, 1.5% total open</li>
+        <li>Max 1.5% daily loss → stop, close the platform</li>
+        <li>Max 3 trades per session</li>
+        <li>Two losses in a row → session over</li>
+        <li>Max 4% weekly drawdown → review the journal before trading again</li>
+      </ul>
+    </div>
+
+    <h2 class="sec" id="routine"><span class="num">13</span>The daily routine</h2>
+    <div class="step">
+      <div class="n">1</div>
+      <div class="body">
+        <h3>16:45 IST — analysis (25 min)</h3>
+        <p>D1 bias. Mark zones. Build the liquidity map. Check the calendar. Log the spreads. Set price alerts at each zone edge and go do something else. No chart-watching.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">2</div>
+      <div class="body">
+        <h3>17:30 IST — open (Window A)</h3>
+        <p>Alerts fire → run the five gates. Place, or don't. Once a trade is on, set TP and stop, then leave the screen for 10 minutes. You manage at TP1 and at the time stop, not candle by candle.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">3</div>
+      <div class="body">
+        <h3>19:20–19:30 IST — chop break</h3>
+        <p>Nothing new opens. Manage what's live.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">4</div>
+      <div class="body">
+        <h3>19:30 IST — Window B, if A-grade only</h3>
+        <p>Same gates, half size, one trade maximum.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">5</div>
+      <div class="body">
+        <h3>21:00 IST (22:00 winter) — hard close</h3>
+        <p>Everything flat or on a fixed TP. Platform closed.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="n">6</div>
+      <div class="body">
+        <h3>21:15 IST — journal (10 min)</h3>
+        <p>Screenshot every trade, win or lose. Grade it A/B/C. Note the gate that failed on the skipped ones. Ten minutes, then stop thinking about it until tomorrow.</p>
+      </div>
+    </div>
+
+    <h2 class="sec" id="examples"><span class="num">14</span>Three worked examples</h2>
+    <div class="card green">
+      <h4>Example 1 — EURUSD long · WIN · A-grade</h4>
+      <p><strong>Bias:</strong> D1 higher highs. <strong>H4 zone:</strong> 1.0840–1.0860, fresh, origin of a 3.4× ATR impulse, FVG above. <strong>Liquidity:</strong> Asian low 1.0846, equal lows at 1.0847.</p>
+      <p><strong>18:40 IST:</strong> price sweeps Asian low to 1.0841 into the zone, closes back above 1.0846 within 2 candles. M1 displacement up, breaks 1.0858, leaves FVG 1.0852–1.0855. Gate 5: clear path to London high 1.0930 = 4.7R. All five gates pass.</p>
+      <p><strong>Order:</strong> limit 1.0854. <strong>Stop:</strong> 1.0838 (16 pips, risk 0.75% = $7.50 on $1,000, size 0.047 lots).</p>
+      <p><strong>Result:</strong> TP1 1.0878 fills (+$4.50), stop to BE. TP2 1.0902 fills (+$9.00). Trail on the runner exits 1.0915 (+$2.87). Net <strong>+$16.37, +2.18R</strong>.</p>
+    </div>
+    <div class="card green">
+      <h4>Example 2 — XAUUSD short · WIN · B-grade</h4>
+      <p><strong>Bias:</strong> D1 lower highs. <strong>H4 supply:</strong> 2,392–2,398. <strong>Liquidity:</strong> prior day high 2,388.</p>
+      <p><strong>18:25 IST:</strong> NY open drives into supply, wicks to 2,395 (sweep of PDH by $7). M1 displacement down through 2,388, MSS, FVG 2,389.50–2,391.00. Gate 5: Asian low 2,366 = 4.0R.</p>
+      <p><strong>Order:</strong> limit 2,390. <strong>Stop:</strong> 2,396 ($6.00, ATR floor satisfied, size 0.0125 lots on $1,000).</p>
+      <p><strong>Result:</strong> TP1 2,381 (+$4.50). Reversal wick takes the BE stop on the rest. Net <strong>+$4.50, +0.75R</strong>. Note: the trade was right but gold's noise forced a small outcome — this is normal and is why gold is B-grade by default.</p>
+    </div>
+    <div class="card red">
+      <h4>Example 3 — EURUSD long · LOSS · A-grade</h4>
+      <p>Identical setup to Example 1 but at 19:35 IST inside Window B. Sweep to 1.0839, MSS, limit filled at 1.0854. Price stalls, closes back under the sweep wick at 19:58, then breaks 1.0838.</p>
+      <p><strong>Result:</strong> −$7.50, −1R. One loss, all gates had passed, no rule broken. Correct trade, wrong outcome. Two more of these and the session ends at −3R regardless of what the chart is doing.</p>
+    </div>
+
+    <h2 class="sec" id="notrade"><span class="num">15</span>No-trade filter list</h2>
+    <p>Any one of these and you don't trade. Not "trade smaller" — don't trade.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Filter</th><th>Threshold</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Spread</td><td>EURUSD &gt; 1.8 pips · Gold &gt; $0.45</td><td>Stop becomes a coin flip</td></tr>
+          <tr><td>High-impact news</td><td>Within 15 min before / 10 min after</td><td>Spread blowout, stop-hunt wicks</td></tr>
+          <tr><td>NFP, CPI, FOMC, rate decisions</td><td>Whole session skipped</td><td>Structure is meaningless</td></tr>
+          <tr><td>Low volatility</td><td>M15 ATR(14) &lt; 0.8 × its 50-period mean</td><td>No displacement, no follow-through</td></tr>
+          <tr><td>Mitigated zone</td><td>Already touched once</td><td>Orders are gone</td></tr>
+          <tr><td>Room &lt; 2.5R</td><td>Any reason</td><td>Bad arithmetic</td></tr>
+          <tr><td>Outside kill zone</td><td>Before 17:30 or after 20:30 IST (summer)</td><td>No volume</td></tr>
+          <tr><td>3 trades done / 2 losses / −1.5%</td><td>Any</td><td>Daily cap</td></tr>
+          <tr><td>After a revenge urge</td><td>Feel like "making it back"</td><td>Size and rules drift</td></tr>
+          <tr><td>Friday after 20:00 IST</td><td>—</td><td>Weekend gap risk on the runner</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec" id="mistakes"><span class="num">16</span>Mistakes and the fix</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mistake</th><th>What it costs</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Chasing displacement with a market order</td><td>Stop too wide, RR collapses below 1:2</td><td>Limit only. Cancel after 8 candles.</td></tr>
+          <tr><td>Trading a swept zone "because it's supply/demand"</td><td>~55% loss rate</td><td>One touch = dead. Redraw.</td></tr>
+          <tr><td>Tightening the stop to fit lot size</td><td>Death by 1,000 scratches</td><td>Size down instead.</td></tr>
+          <tr><td>Break-even too early</td><td>Kills the 3R legs that pay for everything</td><td>BE only after TP1 fills.</td></tr>
+          <tr><td>Flipping bias mid-session</td><td>Both directions lose</td><td>Bias locked pre-session.</td></tr>
+          <tr><td>Re-entering after a stop-out same zone</td><td>Double loss on one idea</td><td>One entry per zone per session.</td></tr>
+          <tr><td>Trading the Asian session because you're awake</td><td>Ranges, no follow-through</td><td>Set alerts, walk away.</td></tr>
+          <tr><td>No journal</td><td>You never learn which gate you're faking</td><td>10 minutes daily, mandatory.</td></tr>
+          <tr><td>Raising risk after losses</td><td>One bad day wipes a month</td><td>Fixed 0.75% until 3 profitable months.</td></tr>
+          <tr><td>Adding to a loser</td><td>Risk creep</td><td>One entry, one stop. Done.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec" id="backtest"><span class="num">17</span>Backtesting protocol</h2>
+    <p>You said "if I backtest it, it should work". Backtests lie for three reasons: too few samples, hindsight zone drawing, and cherry-picked windows. Here's how to make yours honest.</p>
+    <div class="warn">
+      <h4>Anti-hindsight rule</h4>
+      <p style="margin-bottom:0">Draw zones using <strong>only data up to the session open</strong>, then scroll forward candle by candle at 1× speed. Never let the right side of the chart influence a zone. If you can see the future while drawing, you're not testing — you're decorating.</p>
+    </div>
+    <h4>Protocol</h4>
+    <ol>
+      <li><strong>Sample size:</strong> minimum 150 A+ setups per pair. Below 100 the result is noise.</li>
+      <li><strong>Period:</strong> 6 months minimum, spanning at least one volatility regime change.</li>
+      <li><strong>Randomise:</strong> pick 30 random dates and test those first. If the system only works on the dates you chose, it's curve-fitted.</li>
+      <li><strong>Log every setup, including skips.</strong> Skips are data — they tell you which filter is doing the work.</li>
+      <li><strong>Record:</strong> date, time, pair, grade, gate that failed (if skipped), entry, stop, TP1/2/3, outcome in R, screenshot.</li>
+      <li><strong>Forward test:</strong> 50 trades on demo, live spreads, live clock. Backtest and forward results must land within 15% of each other before real money.</li>
+      <li><strong>Go live at 0.25% risk</strong> for the first 30 trades, then step to 0.75%.</li>
+    </ol>
+    <h4>Acceptance criteria — all must hold</h4>
+    <ul>
+      <li>Win rate ≥ 40%</li>
+      <li>Average R ≥ 2.2</li>
+      <li>Expectancy ≥ +0.45R per trade</li>
+      <li>Max consecutive losses ≤ 6 (if more, your stop is too tight for the volatility)</li>
+      <li>Max drawdown ≤ 12R</li>
+      <li>No single month below −8R</li>
+    </ul>
+    <p>Fail any of those and you adjust <em>one</em> variable at a time — usually the volatility gate or the room requirement — and re-run 50 samples. Changing three things at once teaches you nothing.</p>
+
+    <h2 class="sec" id="math"><span class="num">18</span>Expectancy math</h2>
+    <p>This is the section that makes you profitable, not the chart patterns.</p>
+    <p><code>E = (WinRate × AvgWinR) − (LossRate × 1) − (BE% × 0)</code></p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th class="num">Win rate</th><th class="num">Avg win</th><th class="num">Expectancy / trade</th><th class="num">Per 100 trades @ 0.75%</th></tr></thead>
+        <tbody>
+          <tr><td class="num">35%</td><td class="num">2.0R</td><td class="num">+0.05R</td><td class="num">+3.8%</td></tr>
+          <tr><td class="num">40%</td><td class="num">2.2R</td><td class="num">+0.28R</td><td class="num">+21.0%</td></tr>
+          <tr><td class="num">45%</td><td class="num">2.4R</td><td class="num">+0.53R</td><td class="num">+39.8%</td></tr>
+          <tr><td class="num">50%</td><td class="num">2.5R</td><td class="num">+0.75R</td><td class="num">+56.3%</td></tr>
+          <tr><td class="num">55%</td><td class="num">2.3R</td><td class="num">+0.82R</td><td class="num">+61.1%</td></tr>
+          <tr><td class="num">60%</td><td class="num">1.4R</td><td class="num">+0.44R</td><td class="num">+33.0%</td></tr>
+          <tr><td class="num">70%</td><td class="num">0.5R</td><td class="num">+0.05R</td><td class="num">+3.8%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Notice the last two rows. A 60% win rate at 1:1.4 makes <em>less</em> than a 45% win rate at 1:3. And a 70% win rate at 1:0.5 makes barely anything. <strong>Big R beats high win rate.</strong> This is why every low-RR scalp you've run has bled you out — you were winning often and still losing money, which is the most demoralising way to fail.</p>
+    <div class="card amber">
+      <h4>Realistic targets</h4>
+      <p style="margin-bottom:0">Two trades a day, 20 trading days, 40 trades a month. At 0.45R expectancy that's <strong>+18R/month</strong>, or roughly +13% at 0.75% risk. Two losing months a year is normal. If someone shows you 40% a month consistently, they're either at 3% risk or lying.</p>
+    </div>
+
+    <h2 class="sec" id="journal"><span class="num">19</span>Journal template</h2>
+    <p>Copy this into a spreadsheet. One row per setup, wins and skips alike.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Field</th><th>Entry</th></tr></thead>
+        <tbody>
+          <tr><td>Date / Time IST</td><td>—</td></tr>
+          <tr><td>Pair</td><td>—</td></tr>
+          <tr><td>Window (A/B/outside)</td><td>—</td></tr>
+          <tr><td>Grade (A/B/C/skip)</td><td>—</td></tr>
+          <tr><td>Gates passed (1–5)</td><td>—</td></tr>
+          <tr><td>Gate that failed</td><td>—</td></tr>
+          <tr><td>HTF zone + age</td><td>—</td></tr>
+          <tr><td>Liquidity swept</td><td>—</td></tr>
+          <tr><td>Spread at entry</td><td>—</td></tr>
+          <tr><td>Entry / Stop / TP1 / TP2 / TP3</td><td>—</td></tr>
+          <tr><td>Stop distance</td><td>—</td></tr>
+          <tr><td>Size (lots)</td><td>—</td></tr>
+          <tr><td>Outcome (R)</td><td>—</td></tr>
+          <tr><td>Rule broken (if any)</td><td>—</td></tr>
+          <tr><td>Screenshot link</td><td>—</td></tr>
+          <tr><td>One-line note</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Weekly review, every Sunday: count the A-grades, count the rules broken, compute expectancy, compute average R. If rule-breaks exceed 15% of trades, you're not trading this system — you're trading your impulses with this system as a decoration. Fix that before touching any parameter.</p>
+
+    <h2 class="sec" id="rules"><span class="num">20</span>Rules of engagement</h2>
+    <div class="card red">
+      <h4>The one page. Print it. Tape it to the monitor.</h4>
+      <ol style="margin-bottom:0">
+        <li>Bias locked before the session. Never flip.</li>
+        <li>Trade Window A (17:30–19:00 IST summer / 18:30–20:00 winter) and Window B (19:30–20:30 / 20:30–21:30) only.</li>
+        <li>All five gates or no trade.</li>
+        <li>Limit orders only. No market chases.</li>
+        <li>Stop beyond the sweep wick before the order fills.</li>
+        <li>0.75% risk A-grade, 0.375% B-grade. Never more.</li>
+        <li>Max 3 trades, max 2 losses, max 1.5% daily loss.</li>
+        <li>TP1 at 1.5R takes 40% and moves to BE. TP2 at 3R takes 40%. Runner trails.</li>
+        <li>Time stop: 25 candles without TP1 → flat.</li>
+        <li>Hard close 21:00 IST (22:00 winter).</li>
+        <li>No news, no wide spread, no trade.</li>
+        <li>Journal every trade within 15 minutes of close.</li>
+        <li>Two consecutive losing days → one day off.</li>
+        <li>Never add to a loser. Never widen a stop. Never re-enter the same zone.</li>
+      </ol>
+    </div>
+
+    <h2 class="sec" id="plan30"><span class="num">21</span>30-day practice plan</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Days</th><th>Focus</th><th>Deliverable</th></tr></thead>
+        <tbody>
+          <tr><td>1–3</td><td>Zone marking only, EURUSD. No entries.</td><td>3 sets of zones per day, graded against Section 6</td></tr>
+          <tr><td>4–7</td><td>Liquidity mapping only. Sweep vs breakout identification.</td><td>Daily map + a written log of which sweeps followed through</td></tr>
+          <tr><td>8–14</td><td>Full model, backtest only, EURUSD, 1× speed.</td><td>40 logged setups</td></tr>
+          <tr><td>15–20</td><td>Backtest gold. Note where M1 chaos forces wider stops.</td><td>30 logged setups, ATR behaviour documented</td></tr>
+          <tr><td>21–25</td><td>Demo, live clock, EURUSD only, real spread.</td><td>20 forward trades</td></tr>
+          <tr><td>26–30</td><td>Demo both pairs. Compare forward vs backtest expectancy.</td><td>Expectancy within 15%? Go live at 0.25%.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Do not skip to day 21. The first 20 days build the pattern recognition that makes M1 entries fast enough to actually execute — 40 seconds is not enough time to reason from scratch.</p>
+
+    <h2 class="sec" id="gloss"><span class="num">22</span>Glossary</h2>
+    <div class="tbl-wrap">
+      <table>
+        <tbody>
+          <tr><td><strong>Displacement</strong></td><td>Impulsive M1 move, bodies ≥ 2× ATR, closing near the extreme. Proof of intent.</td></tr>
+          <tr><td><strong>Expectancy</strong></td><td>Average R per trade over a large sample. Positive expectancy = profitable system.</td></tr>
+          <tr><td><strong>FVG</strong></td><td>Fair value gap. Three-candle imbalance where candle 1's high and candle 3's low don't overlap. Entry zone.</td></tr>
+          <tr><td><strong>Kill zone</strong></td><td>High-liquidity window where institutional size is present. Here: NY open to lunch.</td></tr>
+          <tr><td><strong>Liquidity sweep</strong></td><td>Overshoot beyond an obvious level that reclaims it, taking stops and absorbing size.</td></tr>
+          <tr><td><strong>Mitigated</strong></td><td>Zone already touched. Orders consumed. Dead.</td></tr>
+          <tr><td><strong>MSS</strong></td><td>Market structure shift. Break of the most recent minor swing in the reversal direction.</td></tr>
+          <tr><td><strong>OB</strong></td><td>Order block. Last opposing candle before the impulse. Alternate entry to the FVG.</td></tr>
+          <tr><td><strong>R</strong></td><td>One unit of risk (the stop distance). All results are measured in R, never currency.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="footnote">System v1.0 · Built for a single trader on EURUSD and XAUUSD in the NY session · Review and re-test quarterly. Nothing here guarantees profit; the arithmetic in Section 18 only works if the rules in Section 20 are actually followed.</p>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var nav = document.getElementById('nav');
+  var btn = document.getElementById('menu-btn');
+
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+  btn.addEventListener('click', function () {
+    setMenu(!nav.classList.contains('open'));
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A') setMenu(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setMenu(false);
+  });
+
+  /* scrollspy */
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+  var secs = links
+    .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
+    .filter(Boolean);
+
+  var ticking = false;
+  function spy() {
+    var cur = null;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].getBoundingClientRect().top < 140) cur = secs[i].id;
+    }
+    links.forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('href') === '#' + cur);
+    });
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(spy); }
+  }, { passive: true });
+  spy();
+
+  /* calculator */
+  var acc = document.getElementById('acc'),
+      rsk = document.getElementById('rsk'),
+      stp = document.getElementById('stp'),
+      val = document.getElementById('val'),
+      outLots = document.getElementById('out'),
+      outRisk = document.getElementById('riskout');
+
+  function calc() {
+    var risk = (+acc.value || 0) * (+rsk.value || 0) / 100;
+    var perLot = (+stp.value || 0) * (+val.value || 0);
+    var lots = perLot > 0 ? risk / perLot : 0;
+    outRisk.textContent = risk.toFixed(2);
+    outLots.textContent = lots < 0.01 ? lots.toFixed(4) : lots.toFixed(3);
+  }
+  [acc, rsk, stp, val].forEach(function (i) {
+    i.addEventListener('input', calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
